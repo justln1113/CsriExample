@@ -26,7 +26,7 @@
 #include "../csrilib.h"
 #include "subhelp.h"
 
-static void csrilib_enum_dir(const wchar_t *dir);
+void csrilib_enum_dir(const wchar_t *dir);
 
 static const char *get_errstr()
 {
@@ -146,7 +146,7 @@ static void csrilib_load(const wchar_t *filename)
 	csrilib_do_load(filename);
 }
 
-static void csrilib_enum_dir(const wchar_t *dir)
+void csrilib_enum_dir(const wchar_t *dir)
 {
 	WIN32_FIND_DATAW data;
 	HANDLE res;
@@ -181,11 +181,22 @@ void csrilib_os_init()
 	slash = wcsrchr(filename, L'\\');
 	slash = slash ? slash + 1 : filename;
 	*slash = L'\0';
-	wcsncpy(slash, L"csri", filename + MAX_PATH - slash);
+	
+	// 安全地拼接 "csri" 到路徑
+	size_t remaining = MAX_PATH - (slash - filename);
+	if (remaining > 4) {  // "csri" + null terminator
+		wcsncpy(slash, L"csri", remaining - 1);
+		slash[remaining - 1] = L'\0';  // 確保 null 結束
+	}
 	csrilib_enum_dir(filename);
-	//
-	GetCurrentDirectoryW(MAX_PATH,path);
-	wcsncpy(path + wcslen(path),L"\\csri",MAX_PATH);
+	
+	// 安全地拼接當前目錄路徑
+	GetCurrentDirectoryW(MAX_PATH, path);
+	size_t path_len = wcslen(path);
+	if (path_len < MAX_PATH - 6) {  // "\\csri" + null terminator
+		wcsncpy(path + path_len, L"\\csri", MAX_PATH - path_len - 1);
+		path[MAX_PATH - 1] = L'\0';  // 確保 null 結束
+	}
 	csrilib_enum_dir(path);
 }
 

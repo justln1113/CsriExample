@@ -81,5 +81,6 @@ extern csri_inst *csrilib_inst_initadd(struct csri_wrap_rend *wrend,
 extern void csrilib_inst_remove(struct csri_wrap_inst *winst);
 
 extern void csrilib_os_init();
+extern void csrilib_enum_dir(const wchar_t *dir);
 
 #endif /*_CSRILIB_H */
